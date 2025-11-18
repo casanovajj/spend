@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SmartSpend – Household Expense Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050814;
+      --card: #101827;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.15);
+      --accent-2: #22c55e;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --danger: #ef4444;
+      --border: #1f2937;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1d283a 0, #020617 55%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: 30px;
+      padding: 20px 18px 24px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        padding: 24px 24px 28px;
+      }
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: conic-gradient(from 200deg, #4f46e5, #22c55e, #f97316, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(129, 140, 248, 0.7);
+    }
+
+    .logo span {
+      font-weight: 800;
+      font-size: 18px;
+      color: #020617;
+    }
+
+    .title-text h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .title-text p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .xp-pill {
+      padding: 8px 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 110px;
+    }
+
+    .xp-pill span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .xp-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .tab-btn {
+      padding: 8px 6px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn span {
+      font-size: 13px;
+    }
+
+    .tab-btn small {
+      font-size: 10px;
+    }
+
+    .tab-btn.active {
+      background: radial-gradient(circle at top, #4f46e5, #0f172a);
+      color: #f9fafb;
+      box-shadow: 0 10px 25px rgba(79, 70, 229, 0.55);
+    }
+
+    .tab-btn:hover {
+      background: rgba(31, 41, 55, 0.7);
+    }
+
+    .tab {
+      display: none;
+    }
+
+    .tab.active {
+      display: block;
+    }
+
+    /* Layout sections */
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #111827, #020617);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .card-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+
+    .pill-positive {
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #bbf7d0;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: 0.18s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.4);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 50px;
+      max-height: 100px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 9px 14px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #22c55e);
+      color: #f9fafb;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.55);
+      width: 100%;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(31, 41, 55, 0.95);
+    }
+
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+      box-shadow: none;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .today-total {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: #e5e7eb;
+    }
+
+    .chip.positive {
+      border-color: rgba(34, 197, 94, 0.9);
+      color: #bbf7d0;
+    }
+
+    .chip.warning {
+      border-color: rgba(239, 68, 68, 0.9);
+      color: #fecaca;
+    }
+
+    .list {
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .list-empty {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 8px 0;
+      text-align: center;
+    }
+
+    .expense-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px;
+      padding: 7px 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.8);
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .expense-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .expense-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .expense-amount {
+      font-weight: 600;
+    }
+
+    .expense-category {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--muted);
+    }
+
+    /* Insights */
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .kpi-card {
+      padding: 8px 9px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.95);
+      font-size: 11px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .kpi-small {
+      margin-top: 2px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Goals */
+
+    .goal-form {
+      margin-top: 6px;
+      border-top: 1px dashed rgba(55, 65, 81, 0.9);
+      padding-top: 6px;
+    }
+
+    .goals-list {
+      margin-top: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .goal-item {
+      padding: 8px 9px;
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.88);
+      margin-bottom: 7px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .goal-name {
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.2);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.85);
+    }
+
+    .badge-soft {
+      background: rgba(79, 70, 229, 0.2);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.8);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(31, 41, 55, 0.9);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4f46e5, #22c55e);
+      transition: width 0.25s ease-out;
+    }
+
+    .goal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Challenges */
+
+    .challenge-list {
+      margin-top: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .challenge-item {
+      padding: 8px 9px;
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.88);
+      margin-bottom: 7px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .challenge-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .challenge-title {
+      font-weight: 600;
+    }
+
+    .challenge-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--muted);
+    }
+
+    .status-done {
+      border-color: rgba(34, 197, 94, 0.9);
+      color: #bbf7d0;
+    }
+
+    .status-active {
+      border-color: rgba(129, 140, 248, 0.9);
+      color: #c7d2fe;
+    }
+
+    .status-locked {
+      border-color: rgba(148, 163, 184, 0.5);
+      color: #9ca3af;
+    }
+
+    /* History */
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-row select {
+      max-width: 150px;
+    }
+
+    .history-list {
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 4px;
+    }
+
+    .history-item {
+      border-radius: 12px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .history-date {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .history-amount {
+      font-weight: 600;
+    }
+
+    /* Toast */
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: rgba(15, 23, 42, 0.96);
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: 0.18s ease;
+      z-index: 40;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-2);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    /* Scrollbar tweak */
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(55, 65, 81, 0.9);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="app-title">
+        <div class="logo">
+          <span>₹</span>
+        </div>
+        <div class="title-text">
+          <h1>SmartSpend</h1>
+          <p>Daily expenses, goals & fun money challenges</p>
+        </div>
+      </div>
+      <div class="xp-pill">
+        <span>Smart XP</span>
+        <div class="xp-main">
+          <div><strong id="xpTotal">0</strong> XP · L<span id="xpLevel">1</span></div>
+          <div class="badge-dot"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="dashboard">
+          <span>Today</span>
+          <small>Log expenses</small>
+        </button>
+        <button class="tab-btn" data-tab="history">
+          <span>Insights</span>
+          <small>Past spending</small>
+        </button>
+        <button class="tab-btn" data-tab="goals">
+          <span>Goals</span>
+          <small>Save & unlock</small>
+        </button>
+        <button class="tab-btn" data-tab="challenges">
+          <span>Challenges</span>
+          <small>Mini games</small>
+        </button>
+      </nav>
+
+      <!-- DASHBOARD TAB -->
+      <section id="tab-dashboard" class="tab active">
+        <div class="grid" style="margin-top: 10px;">
+          <!-- Left: Add Expense -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Add Today’s Expense</div>
+                <div class="card-subtitle">Track every rupee in a few taps</div>
+              </div>
+              <div class="pill">Smart Day: <span id="todayLabel"></span></div>
+            </div>
+
+            <form id="expenseForm">
+              <div class="form-grid">
+                <div>
+                  <label for="dateInput">Date</label>
+                  <input type="date" id="dateInput" required />
+                </div>
+                <div>
+                  <label for="amountInput">Amount (₹)</label>
+                  <input
+                    type="number"
+                    id="amountInput"
+                    min="1"
+                    step="0.5"
+                    placeholder="e.g. 120"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div>
+                  <label for="categoryInput">Category</label>
+                  <select id="categoryInput" required>
+                    <option value="">Choose...</option>
+                    <option>Food & Snacks</option>
+                    <option>School & Books</option>
+                    <option>Games & Toys</option>
+                    <option>Travel & Transport</option>
+                    <option>Gifts & Others</option>
+                    <option>Family Groceries</option>
+                    <option>Saving Jar</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="tagInput">Tag (optional)</label>
+                  <input
+                    type="text"
+                    id="tagInput"
+                    placeholder="Mom’s birthday, bus, lunch..."
+                  />
+                </div>
+              </div>
+
+              <div style="margin-top: 6px;">
+                <label for="noteInput">Note (optional)</label>
+                <textarea
+                  id="noteInput"
+                  placeholder="Write a quick note if you want..."
+                ></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                <span>+ Add Expense</span>
+              </button>
+              <div class="hint">
+                Pro tip: Every expense you log gives you <strong>10 XP</strong> and
+                helps unlock new badges.
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Today Summary -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Today’s Snapshot</div>
+                <div class="card-subtitle">See how smart you’re spending</div>
+              </div>
+              <button type="button" id="resetTodayBtn" class="btn btn-ghost btn-sm">
+                Clear today
+              </button>
+            </div>
+
+            <div>
+              <div class="today-total">₹<span id="todayTotal">0</span></div>
+              <div class="chip-row">
+                <span class="chip" id="todayStatusLabel">Let’s start logging!</span>
+                <span class="chip positive" id="weekTotalChip">Week: ₹0</span>
+                <span class="chip" id="monthTotalChip">Month: ₹0</span>
+              </div>
+
+              <div class="kpi-row" style="margin-top: 10px;">
+                <div class="kpi-card">
+                  <div class="kpi-label">Top category</div>
+                  <div class="kpi-value" id="topCategory">–</div>
+                  <div class="kpi-small" id="topCategoryAmount"></div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">Entries today</div>
+                  <div class="kpi-value" id="entriesToday">0</div>
+                  <div class="kpi-small">More entries = more XP</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label">Saving Jar</div>
+                  <div class="kpi-value" id="savingJarTotal">₹0</div>
+                  <div class="kpi-small">Total tagged as “Saving Jar”</div>
+                </div>
+              </div>
+
+              <div style="margin-top: 10px;">
+                <div
+                  style="
+                    font-size: 11px;
+                    color: var(--muted);
+                    margin-bottom: 4px;
+                  "
+                >
+                  Today’s Expenses
+                </div>
+                <div class="list" id="todayList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY TAB -->
+      <section id="tab-history" class="tab">
+        <div class="grid" style="margin-top: 10px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Spending Insights</div>
+                <div class="card-subtitle">
+                  Look at your patterns like a money scientist
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-row">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <select id="historyRangeSelect">
+                  <option value="7">Last 7 days</option>
+                  <option value="30" selected>Last 30 days</option>
+                  <option value="90">Last 90 days</option>
+                  <option value="all">All time</option>
+                </select>
+                <select id="historyCategorySelect">
+                  <option value="all">All categories</option>
+                  <option>Food & Snacks</option>
+                  <option>School & Books</option>
+                  <option>Games & Toys</option>
+                  <option>Travel & Transport</option>
+                  <option>Gifts & Others</option>
+                  <option>Family Groceries</option>
+                  <option>Saving Jar</option>
+                </select>
+              </div>
+              <button type="button" id="exportBtn" class="btn btn-ghost btn-sm">
+                Export JSON
+              </button>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-card">
+                <div class="kpi-label">Total spend</div>
+                <div class="kpi-value" id="historyTotal">₹0</div>
+                <div class="kpi-small" id="historyCount">0 entries</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Avg / day</div>
+                <div class="kpi-value" id="historyAvgPerDay">₹0</div>
+                <div class="kpi-small" id="historyDaysSpan">– days</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Most spend day</div>
+                <div class="kpi-value" id="historyBestDayLabel">–</div>
+                <div class="kpi-small" id="historyBestDayAmount"></div>
+              </div>
+            </div>
+
+            <div class="hint">
+              Idea: look at categories where you spend the most and decide
+              <strong>1 small change</strong> for next week.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">All Entries</div>
+                <div class="card-subtitle">Filter above · Scroll to explore</div>
+              </div>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOALS TAB -->
+      <section id="tab-goals" class="tab">
+        <div class="grid" style="margin-top: 10px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Savings Goals</div>
+                <div class="card-subtitle">
+                  Turn your wishes into clear missions
+                </div>
+              </div>
+              <div class="pill pill-positive">
+                Completed: <span id="goalsCompletedCount">0</span>
+              </div>
+            </div>
+
+            <div>
+              <form id="goalForm" class="goal-form">
+                <div class="form-grid">
+                  <div>
+                    <label for="goalNameInput">Goal name</label>
+                    <input
+                      type="text"
+                      id="goalNameInput"
+                      placeholder="New book, Lego set..."
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label for="goalAmountInput">Target amount (₹)</label>
+                    <input
+                      type="number"
+                      id="goalAmountInput"
+                      min="50"
+                      step="10"
+                      placeholder="e.g. 500"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div>
+                    <label for="goalDeadlineInput">Deadline (optional)</label>
+                    <input type="date" id="goalDeadlineInput" />
+                  </div>
+                  <div>
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary">
+                      + Add Goal
+                    </button>
+                  </div>
+                </div>
+                <div class="hint">
+                  Every new goal gives you <strong>20 XP</strong>. Finishing a
+                  goal gives you <strong>50 XP</strong> and a shiny badge.
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Progress & Badges</div>
+                <div class="card-subtitle">
+                  Tap “+ Saved” when you move money into saving
+                </div>
+              </div>
+              <button type="button" id="resetGoalsBtn" class="btn btn-ghost btn-sm">
+                Reset goals
+              </button>
+            </div>
+
+            <div class="goals-list" id="goalsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHALLENGES TAB -->
+      <section id="tab-challenges" class="tab">
+        <div class="grid" style="margin-top: 10px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Weekly Missions</div>
+                <div class="card-subtitle">
+                  Smart mini-challenges for better habits
+                </div>
+              </div>
+            </div>
+
+            <div class="challenge-list" id="challengeList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Tips & Ideas</div>
+                <div class="card-subtitle">
+                  Talk with family, pick 1 rule for this week
+                </div>
+              </div>
+            </div>
+
+            <ul style="font-size: 12px; color: var(--muted); padding-left: 16px;">
+              <li>Choose a “no-junk-day” and stick to it together.</li>
+              <li>
+                Every time you get money, first move 10–20% into the
+                <strong>Saving Jar</strong> category.
+              </li>
+              <li>
+                Once a week, review SmartSpend with Mom/Dad and decide
+                <strong>one thing to improve</strong>.
+              </li>
+              <li>
+                Turn it into a game: who can get more
+                <strong>Smart XP</strong> this month (you vs parents)?
+              </li>
+              <li>
+                For big goals (like a gadget), break into
+                <strong>small milestones</strong> and celebrate each step.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">
+    <div class="toast-dot"></div>
+    <div id="toastMsg">Saved!</div>
+  </div>
+
+  <script>
+    // --------- Storage Keys ----------
+    const STORAGE_KEYS = {
+      expenses: "smartspend_expenses_v1",
+      goals: "smartspend_goals_v1",
+      xp: "smartspend_xp_v1",
+    };
+
+    // --------- State ----------
+    let expenses = [];
+    let goals = [];
+    let xp = 0;
+
+    // --------- Helpers ----------
+    function loadState() {
+      try {
+        const e = localStorage.getItem(STORAGE_KEYS.expenses);
+        const g = localStorage.getItem(STORAGE_KEYS.goals);
+        const x = localStorage.getItem(STORAGE_KEYS.xp);
+        expenses = e ? JSON.parse(e) : [];
+        goals = g ? JSON.parse(g) : [];
+        xp = x ? Number(x) || 0 : 0;
+      } catch (err) {
+        console.error("Error loading state", err);
+        expenses = [];
+        goals = [];
+        xp = 0;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEYS.expenses, JSON.stringify(expenses));
+      localStorage.setItem(STORAGE_KEYS.goals, JSON.stringify(goals));
+      localStorage.setItem(STORAGE_KEYS.xp, String(xp));
+    }
+
+    function addXP(amount, reason) {
+      xp += amount;
+      updateXPUI();
+      showToast(`${amount} XP earned · ${reason}`);
+      saveState();
+    }
+
+    function updateXPUI() {
+      const xpTotalEl = document.getElementById("xpTotal");
+      const xpLevelEl = document.getElementById("xpLevel");
+      xpTotalEl.textContent = xp;
+      const level = Math.floor(xp / 100) + 1;
+      xpLevelEl.textContent = level;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMsg");
+      toastMsg.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function formatDateLabel(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return iso;
+      const options = { day: "numeric", month: "short" };
+      return d.toLocaleDateString(undefined, options);
+    }
+
+    function dateDiffInDays(a, b) {
+      const d1 = new Date(a);
+      const d2 = new Date(b);
+      const diff = d2 - d1;
+      return Math.round(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function getStartDateDaysAgo(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days + 1);
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function uuid() {
+      return (
+        Date.now().toString(36) + "-" + Math.random().toString(36).substring(2, 8)
+      );
+    }
+
+    // --------- Tabs ----------
+    function setupTabs() {
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".tab").forEach((tab) => {
+            tab.classList.remove("active");
+          });
+          document.getElementById("tab-" + target).classList.add("active");
+        });
+      });
+    }
+
+    // --------- Expense Logic ----------
+    function addExpense(expense) {
+      expenses.push(expense);
+      saveState();
+      addXP(10, "Logged an expense");
+      refreshDashboard();
+      refreshHistory();
+      refreshChallenges();
+    }
+
+    function getExpensesForDate(isoDate) {
+      return expenses.filter((e) => e.date === isoDate);
+    }
+
+    function getExpensesBetween(startISO, endISO) {
+      const start = new Date(startISO);
+      const end = new Date(endISO);
+      return expenses.filter((e) => {
+        const d = new Date(e.date);
+        return d >= start && d <= end;
+      });
+    }
+
+    function getExpensesLastNDays(n) {
+      const startISO = getStartDateDaysAgo(n);
+      return getExpensesBetween(startISO, todayISO());
+    }
+
+    function totalAmount(list) {
+      return list.reduce((sum, e) => sum + e.amount, 0);
+    }
+
+    function refreshDashboard() {
+      const today = todayISO();
+      const todayExpenses = getExpensesForDate(today);
+      const weekExpenses = getExpensesLastNDays(7);
+      const monthExpenses = getExpensesLastNDays(30);
+
+      const todayTotal = totalAmount(todayExpenses);
+      const weekTotal = totalAmount(weekExpenses);
+      const monthTotal = totalAmount(monthExpenses);
+
+      document.getElementById("todayTotal").textContent =
+        todayTotal.toFixed(0);
+      document.getElementById("weekTotalChip").textContent =
+        "Week: ₹" + weekTotal.toFixed(0);
+      document.getElementById("monthTotalChip").textContent =
+        "Month: ₹" + monthTotal.toFixed(0);
+      document.getElementById("entriesToday").textContent =
+        todayExpenses.length;
+
+      const savingJarTotal = todayExpenses
+        .filter((e) => e.category === "Saving Jar")
+        .reduce((sum, e) => sum + e.amount, 0);
+      document.getElementById("savingJarTotal").textContent =
+        "₹" + savingJarTotal.toFixed(0);
+
+      const statusLabel = document.getElementById("todayStatusLabel");
+      if (todayTotal === 0) {
+        statusLabel.textContent = "Let’s start logging!";
+        statusLabel.classList.remove("warning", "positive");
+      } else if (todayTotal <= 300) {
+        statusLabel.textContent = "Smart spending today. Nice!";
+        statusLabel.classList.add("positive");
+        statusLabel.classList.remove("warning");
+      } else {
+        statusLabel.textContent = "Careful: today is a little heavy 💸";
+        statusLabel.classList.add("warning");
+      }
+
+      // Top category calculation (from this month)
+      const categoriesMap = {};
+      monthExpenses.forEach((e) => {
+        categoriesMap[e.category] =
+          (categoriesMap[e.category] || 0) + e.amount;
+      });
+      let topCat = null;
+      let topVal = 0;
+      Object.entries(categoriesMap).forEach(([cat, amt]) => {
+        if (amt > topVal) {
+          topVal = amt;
+          topCat = cat;
+        }
+      });
+      const topCategoryEl = document.getElementById("topCategory");
+      const topCategoryAmountEl = document.getElementById(
+        "topCategoryAmount"
+      );
+      if (topCat) {
+        topCategoryEl.textContent = topCat;
+        topCategoryAmountEl.textContent = "₹" + topVal.toFixed(0) + " this month";
+      } else {
+        topCategoryEl.textContent = "–";
+        topCategoryAmountEl.textContent = "";
+      }
+
+      // Render today's list
+      const todayList = document.getElementById("todayList");
+      todayList.innerHTML = "";
+      if (!todayExpenses.length) {
+        const div = document.createElement("div");
+        div.className = "list-empty";
+        div.textContent =
+          "No expenses logged for today yet. Start with the form on the left!";
+        todayList.appendChild(div);
+      } else {
+        todayExpenses
+          .slice()
+          .sort((a, b) => b.createdAt - a.createdAt)
+          .forEach((e) => {
+            const item = document.createElement("div");
+            item.className = "expense-item";
+            const main = document.createElement("div");
+            main.className = "expense-main";
+            const title = document.createElement("div");
+            title.textContent = e.note || e.tag || e.category;
+            const meta = document.createElement("div");
+            meta.className = "expense-meta";
+            meta.textContent =
+              (e.tag ? "#" + e.tag + " · " : "") +
+              (e.timeLabel || "logged just now");
+            main.appendChild(title);
+            main.appendChild(meta);
+
+            const right = document.createElement("div");
+            right.style.display = "flex";
+            right.style.flexDirection = "column";
+            right.style.alignItems = "flex-end";
+            right.style.gap = "3px";
+
+            const amount = document.createElement("div");
+            amount.className = "expense-amount";
+            amount.textContent = "₹" + e.amount.toFixed(0);
+
+            const cat = document.createElement("div");
+            cat.className = "expense-category";
+            cat.textContent = e.category;
+
+            right.appendChild(amount);
+            right.appendChild(cat);
+
+            item.appendChild(main);
+            item.appendChild(right);
+            todayList.appendChild(item);
+          });
+      }
+    }
+
+    function clearTodayExpenses() {
+      const today = todayISO();
+      const originalLen = expenses.length;
+      expenses = expenses.filter((e) => e.date !== today);
+      if (expenses.length !== originalLen) {
+        saveState();
+        showToast("Cleared today’s expenses");
+        refreshDashboard();
+        refreshHistory();
+        refreshChallenges();
+      } else {
+        showToast("No expenses to clear for today");
+      }
+    }
+
+    // --------- History ----------
+    function refreshHistory() {
+      const rangeSelect = document.getElementById("historyRangeSelect");
+      const categorySelect = document.getElementById("historyCategorySelect");
+      const rangeValue = rangeSelect.value;
+      const catValue = categorySelect.value;
+
+      let filtered = expenses.slice();
+      let startDate = null;
+      let endDate = todayISO();
+
+      if (rangeValue !== "all") {
+        const days = Number(rangeValue);
+        startDate = getStartDateDaysAgo(days);
+        filtered = getExpensesBetween(startDate, endDate);
+      }
+
+      if (catValue !== "all") {
+        filtered = filtered.filter((e) => e.category === catValue);
+      }
+
+      // Sort newest first
+      filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      const total = totalAmount(filtered);
+      const daysSpan =
+        filtered.length && rangeValue !== "all"
+          ? Math.max(
+              1,
+              dateDiffInDays(
+                startDate,
+                filtered[0]?.date || startDate || todayISO()
+              ) + 1
+            )
+          : filtered.length
+          ? Math.max(
+              1,
+              dateDiffInDays(
+                filtered[filtered.length - 1].date,
+                filtered[0].date
+              ) + 1
+            )
+          : 0;
+
+      const avgPerDay =
+        daysSpan > 0 ? (total / daysSpan).toFixed(0) : (0).toFixed(0);
+
+      document.getElementById("historyTotal").textContent =
+        "₹" + total.toFixed(0);
+      document.getElementById("historyCount").textContent =
+        filtered.length + " entries";
+      document.getElementById("historyAvgPerDay").textContent =
+        "₹" + avgPerDay;
+      document.getElementById("historyDaysSpan").textContent =
+        daysSpan > 0 ? daysSpan + " days" : "– days";
+
+      // day with highest spend
+      const perDay = {};
+      filtered.forEach((e) => {
+        perDay[e.date] = (perDay[e.date] || 0) + e.amount;
+      });
+      let bestDay = null;
+      let bestAmt = 0;
+      Object.entries(perDay).forEach(([d, amt]) => {
+        if (amt > bestAmt) {
+          bestAmt = amt;
+          bestDay = d;
+        }
+      });
+
+      const bestDayLabelEl = document.getElementById("historyBestDayLabel");
+      const bestDayAmountEl = document.getElementById("historyBestDayAmount");
+      if (bestDay) {
+        bestDayLabelEl.textContent = formatDateLabel(bestDay);
+        bestDayAmountEl.textContent = "₹" + bestAmt.toFixed(0);
+      } else {
+        bestDayLabelEl.textContent = "–";
+        bestDayAmountEl.textContent = "";
+      }
+
+      // Render list
+      const historyList = document.getElementById("historyList");
+      historyList.innerHTML = "";
+      if (!filtered.length) {
+        const div = document.createElement("div");
+        div.className = "list-empty";
+        div.textContent = "No entries match this filter yet.";
+        historyList.appendChild(div);
+      } else {
+        filtered.forEach((e) => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+
+          const left = document.createElement("div");
+          const title = document.createElement("div");
+          title.textContent = e.note || e.tag || e.category;
+          const meta = document.createElement("div");
+          meta.className = "history-date";
+          meta.textContent =
+            formatDateLabel(e.date) +
+            " · " +
+            e.category +
+            (e.tag ? " · #" + e.tag : "");
+          left.appendChild(title);
+          left.appendChild(meta);
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.flexDirection = "column";
+          right.style.alignItems = "flex-end";
+          right.style.gap = "3px";
+
+          const amount = document.createElement("div");
+          amount.className = "history-amount";
+          amount.textContent = "₹" + e.amount.toFixed(0);
+
+          const tag = document.createElement("div");
+          tag.className = "tag";
+          tag.textContent = e.category;
+
+          right.appendChild(amount);
+          right.appendChild(tag);
+
+          item.appendChild(left);
+          item.appendChild(right);
+
+          historyList.appendChild(item);
+        });
+      }
+    }
+
+    function exportExpensesJSON() {
+      const dataStr =
+        "data:text/json;charset=utf-8," +
+        encodeURIComponent(JSON.stringify(expenses, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "smartspend-expenses.json");
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("Exported expenses as JSON");
+    }
+
+    // --------- Goals ----------
+    function addGoal(goal) {
+      goals.push(goal);
+      saveState();
+      addXP(20, "Created a savings goal");
+      refreshGoals();
+    }
+
+    function updateGoalSaved(goalId, extraAmount) {
+      const goal = goals.find((g) => g.id === goalId);
+      if (!goal) return;
+      goal.saved = Math.min(goal.target, goal.saved + extraAmount);
+      if (!goal.completed && goal.saved >= goal.target) {
+        goal.completed = true;
+        addXP(50, "Completed a goal: " + goal.name);
+      } else {
+        saveState();
+        showToast(
+          `Updated “${goal.name}” · Saved ₹${goal.saved.toFixed(
+            0
+          )} / ₹${goal.target.toFixed(0)}`
+        );
+      }
+      saveState();
+      refreshGoals();
+    }
+
+    function resetGoals() {
+      goals = [];
+      saveState();
+      refreshGoals();
+      showToast("All goals cleared");
+    }
+
+    function refreshGoals() {
+      const list = document.getElementById("goalsList");
+      list.innerHTML = "";
+      if (!goals.length) {
+        const div = document.createElement("div");
+        div.className = "list-empty";
+        div.textContent =
+          "No goals yet. Create one on the left (like a book, game, or trip).";
+        list.appendChild(div);
+      } else {
+        goals
+          .slice()
+          .sort((a, b) => (a.completed === b.completed ? 0 : a.completed ? 1 : -1))
+          .forEach((g) => {
+            const item = document.createElement("div");
+            item.className = "goal-item";
+
+            const header = document.createElement("div");
+            header.className = "goal-header";
+
+            const nameEl = document.createElement("div");
+            nameEl.className = "goal-name";
+            nameEl.textContent = g.name;
+
+            const badgesWrap = document.createElement("div");
+            badgesWrap.style.display = "flex";
+            badgesWrap.style.gap = "4px";
+
+            if (g.completed) {
+              const b = document.createElement("span");
+              b.className = "badge";
+              b.textContent = "Completed 🎉";
+              badgesWrap.appendChild(b);
+            } else {
+              const percent = Math.round((g.saved / g.target) * 100);
+              const b = document.createElement("span");
+              b.className = "badge badge-soft";
+              if (percent >= 75) b.textContent = "Almost there!";
+              else if (percent >= 50) b.textContent = "Halfway hero";
+              else if (percent >= 25) b.textContent = "Nice start";
+              else b.textContent = "Just started";
+              badgesWrap.appendChild(b);
+            }
+
+            header.appendChild(nameEl);
+            header.appendChild(badgesWrap);
+
+            const progressBar = document.createElement("div");
+            progressBar.className = "progress-bar";
+            const fill = document.createElement("div");
+            fill.className = "progress-fill";
+            const pct = Math.min(100, (g.saved / g.target) * 100 || 0);
+            fill.style.width = pct.toFixed(1) + "%";
+            progressBar.appendChild(fill);
+
+            const footer = document.createElement("div");
+            footer.className = "goal-footer";
+
+            const left = document.createElement("div");
+            left.textContent = `₹${g.saved.toFixed(
+              0
+            )} / ₹${g.target.toFixed(0)} (${pct.toFixed(0)}%)`;
+
+            const right = document.createElement("div");
+            right.style.display = "flex";
+            right.style.gap = "4px";
+            right.style.alignItems = "center";
+
+            if (g.deadline) {
+              const deadlineSpan = document.createElement("span");
+              deadlineSpan.textContent =
+                "By " + formatDateLabel(g.deadline);
+              deadlineSpan.style.fontSize = "10px";
+              deadlineSpan.style.color = "var(--muted)";
+              right.appendChild(deadlineSpan);
+            }
+
+            if (!g.completed) {
+              const btn = document.createElement("button");
+              btn.className = "btn btn-ghost btn-sm";
+              btn.textContent = "+ Saved";
+              btn.addEventListener("click", () => {
+                const input = prompt(
+                  `How much did you move into savings for “${g.name}”? (₹)`
+                );
+                if (!input) return;
+                const value = Number(input);
+                if (!value || value <= 0) {
+                  alert("Please enter a positive number.");
+                  return;
+                }
+                updateGoalSaved(g.id, value);
+              });
+              right.appendChild(btn);
+            }
+
+            footer.appendChild(left);
+            footer.appendChild(right);
+
+            item.appendChild(header);
+            item.appendChild(progressBar);
+            item.appendChild(footer);
+
+            list.appendChild(item);
+          });
+      }
+
+      const completedCount = goals.filter((g) => g.completed).length;
+      document.getElementById("goalsCompletedCount").textContent =
+        completedCount;
+    }
+
+    // --------- Challenges ----------
+    function getChallengeStatus() {
+      const today = todayISO();
+      const todayExpenses = getExpensesForDate(today);
+      const todayTotal = totalAmount(todayExpenses);
+
+      const weekExpenses = getExpensesLastNDays(7);
+      const weekTotal = totalAmount(weekExpenses);
+      const weekEntries = weekExpenses.length;
+
+      const savingJarThisWeek = weekExpenses
+        .filter((e) => e.category === "Saving Jar")
+        .reduce((sum, e) => sum + e.amount, 0);
+
+      return {
+        todayTotal,
+        weekTotal,
+        weekEntries,
+        savingJarThisWeek,
+      };
+    }
+
+    function refreshChallenges() {
+      const list = document.getElementById("challengeList");
+      list.innerHTML = "";
+
+      const status = getChallengeStatus();
+
+      const challenges = [
+        {
+          id: "light-day",
+          title: "Light-Spend Day",
+          desc: "Keep total spending today below ₹300.",
+          done: status.todayTotal > 0 && status.todayTotal <= 300,
+          extra: `Today: ₹${status.todayTotal.toFixed(0)}`,
+          reward: "+15 XP (auto when you log smartly)",
+        },
+        {
+          id: "log-3",
+          title: "Money Scientist",
+          desc: "Log at least 3 expenses this week.",
+          done: status.weekEntries >= 3,
+          extra: `This week entries: ${status.weekEntries}`,
+          reward: "+20 XP (you can grant manually for now)",
+        },
+        {
+          id: "saving-jar",
+          title: "Saving Jar Hero",
+          desc: "Move at least ₹200 into the “Saving Jar” category this week.",
+          done: status.savingJarThisWeek >= 200,
+          extra: `Saving Jar this week: ₹${status.savingJarThisWeek.toFixed(0)}`,
+          reward: "+25 XP (when family agrees you did it)",
+        },
+      ];
+
+      challenges.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "challenge-item";
+
+        const top = document.createElement("div");
+        top.className = "challenge-top";
+
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "challenge-title";
+        title.textContent = c.title;
+        const meta = document.createElement("div");
+        meta.className = "challenge-meta";
+        meta.textContent = c.desc;
+        left.appendChild(title);
+        left.appendChild(meta);
+
+        const statusPill = document.createElement("div");
+        statusPill.className = "status-pill";
+        if (c.done) {
+          statusPill.classList.add("status-done");
+          statusPill.textContent = "Done ✅";
+        } else {
+          statusPill.classList.add("status-active");
+          statusPill.textContent = "In progress";
+        }
+
+        top.appendChild(left);
+        top.appendChild(statusPill);
+
+        const extra = document.createElement("div");
+        extra.className = "challenge-meta";
+        extra.textContent = c.extra;
+
+        const reward = document.createElement("div");
+        reward.className = "challenge-meta";
+        reward.textContent = "Reward: " + c.reward;
+
+        item.appendChild(top);
+        item.appendChild(extra);
+        item.appendChild(reward);
+
+        list.appendChild(item);
+      });
+    }
+
+    // --------- Init ----------
+    function init() {
+      loadState();
+      setupTabs();
+      updateXPUI();
+
+      // set today label + default date
+      const todayLabel = document.getElementById("todayLabel");
+      const today = new Date();
+      const options = { weekday: "short", day: "numeric", month: "short" };
+      todayLabel.textContent = today.toLocaleDateString(undefined, options);
+      document.getElementById("dateInput").value = todayISO();
+
+      // dashboard
+      refreshDashboard();
+      // history & goals & challenges
+      refreshHistory();
+      refreshGoals();
+      refreshChallenges();
+
+      // form events
+      const expenseForm = document.getElementById("expenseForm");
+      expenseForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const date = document.getElementById("dateInput").value || todayISO();
+        const amountVal = Number(
+          document.getElementById("amountInput").value
+        );
+        const category = document.getElementById("categoryInput").value;
+        const tag = document.getElementById("tagInput").value.trim();
+        const note = document.getElementById("noteInput").value.trim();
+
+        if (!amountVal || amountVal <= 0) {
+          alert("Please enter a positive amount.");
+          return;
+        }
+        if (!category) {
+          alert("Please choose a category.");
+          return;
+        }
+
+        const now = new Date();
+        const timeLabel = now.toLocaleTimeString(undefined, {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        const expense = {
+          id: uuid(),
+          date,
+          amount: amountVal,
+          category,
+          tag,
+          note,
+          createdAt: Date.now(),
+          timeLabel,
+        };
+
+        addExpense(expense);
+        expenseForm.reset();
+        document.getElementById("dateInput").value = date;
+      });
+
+      document
+        .getElementById("resetTodayBtn")
+        .addEventListener("click", () => {
+          if (
+            confirm(
+              "Are you sure you want to clear all expenses logged for today?"
+            )
+          ) {
+            clearTodayExpenses();
+          }
+        });
+
+      document
+        .getElementById("historyRangeSelect")
+        .addEventListener("change", refreshHistory);
+      document
+        .getElementById("historyCategorySelect")
+        .addEventListener("change", refreshHistory);
+      document
+        .getElementById("exportBtn")
+        .addEventListener("click", exportExpensesJSON);
+
+      const goalForm = document.getElementById("goalForm");
+      goalForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document
+          .getElementById("goalNameInput")
+          .value.trim();
+        const targetVal = Number(
+          document.getElementById("goalAmountInput").value
+        );
+        const deadline = document.getElementById("goalDeadlineInput").value;
+
+        if (!name) {
+          alert("Please enter a name for your goal.");
+          return;
+        }
+        if (!targetVal || targetVal <= 0) {
+          alert("Please enter a valid target amount.");
+          return;
+        }
+
+        const goal = {
+          id: uuid(),
+          name,
+          target: targetVal,
+          saved: 0,
+          deadline: deadline || null,
+          createdAt: Date.now(),
+          completed: false,
+        };
+
+        addGoal(goal);
+        goalForm.reset();
+      });
+
+      document
+        .getElementById("resetGoalsBtn")
+        .addEventListener("click", () => {
+          if (
+            confirm(
+              "This will remove all goals and progress. Continue?"
+            )
+          ) {
+            resetGoals();
+          }
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
